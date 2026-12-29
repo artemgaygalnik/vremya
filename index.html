@@ -1,0 +1,760 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ЭЛЕКТРОНИКА — Время Деньги</title>
+<style>
+  :root {
+    --bg-case: #222426;
+    --bg-screen: #0b140e;
+    --lcd-on: #39ff14;
+    --lcd-dim: rgba(57, 255, 20, 0.12);
+    --lcd-amber: #ffb000;
+    --border-metal: #55595c;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: 'Courier New', Courier, monospace;
+  }
+
+  body {
+    background-color: #121314;
+    color: #e0e0e0;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    padding: 15px;
+  }
+
+  .watch-case {
+    background: linear-gradient(145deg, #2c2f33, #1b1d1f);
+    border: 4px solid var(--border-metal);
+    border-radius: 24px;
+    padding: 20px;
+    width: 100%;
+    max-width: 820px;
+    box-shadow: 0 20px 50px rgba(0,0,0,0.8), inset 0 2px 5px rgba(255,255,255,0.15);
+  }
+
+  .watch-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 2px solid #3c4043;
+    padding-bottom: 10px;
+    margin-bottom: 15px;
+    font-size: 13px;
+    letter-spacing: 2px;
+    color: #9aa0a6;
+    text-transform: uppercase;
+  }
+
+  .brand-logo {
+    font-weight: bold;
+    color: #fff;
+    border: 1px solid #777;
+    padding: 2px 8px;
+    border-radius: 4px;
+  }
+
+  .tabs {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 15px;
+  }
+
+  .tab-btn {
+    flex: 1;
+    background: #33373b;
+    color: #ccc;
+    border: 2px solid #4d5156;
+    border-bottom: 4px solid #181a1c;
+    padding: 10px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: bold;
+    font-size: 14px;
+    text-transform: uppercase;
+    transition: all 0.1s;
+  }
+
+  .tab-btn:active {
+    transform: translateY(2px);
+    border-bottom-width: 2px;
+  }
+
+  .tab-btn.active {
+    background: #1b2e21;
+    color: var(--lcd-on);
+    border-color: var(--lcd-on);
+    box-shadow: 0 0 10px rgba(57, 255, 20, 0.2);
+  }
+
+  .lcd-screen {
+    background-color: var(--bg-screen);
+    border: 6px solid #111;
+    border-radius: 14px;
+    padding: 20px;
+    box-shadow: inset 0 0 25px rgba(0,0,0,0.95);
+    color: var(--lcd-on);
+    position: relative;
+  }
+
+  .tab-content {
+    display: none;
+  }
+
+  .tab-content.active {
+    display: block;
+  }
+
+  .main-grid {
+    display: grid;
+    grid-template-columns: 1.3fr 1fr;
+    gap: 20px;
+    align-items: stretch;
+  }
+
+  @media (max-width: 680px) {
+    .main-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .clock-panel, .money-panel {
+    border: 1px solid rgba(57, 255, 20, 0.25);
+    border-radius: 10px;
+    padding: 15px;
+    background: rgba(57, 255, 20, 0.02);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+
+  .panel-label {
+    font-size: 11px;
+    text-transform: uppercase;
+    opacity: 0.7;
+    letter-spacing: 1px;
+    margin-bottom: 8px;
+    display: flex;
+    justify-content: space-between;
+  }
+
+  .digital-clock {
+    font-size: 56px;
+    font-weight: bold;
+    letter-spacing: 3px;
+    text-shadow: 0 0 12px rgba(57, 255, 20, 0.6);
+    line-height: 1.1;
+    margin: 10px 0;
+  }
+
+  .digital-seconds {
+    font-size: 28px;
+    color: var(--lcd-amber);
+    text-shadow: 0 0 10px rgba(255, 176, 0, 0.6);
+  }
+
+  .date-display {
+    font-size: 14px;
+    opacity: 0.9;
+    margin-bottom: 12px;
+  }
+
+  .location-box {
+    border-top: 1px dashed rgba(57, 255, 20, 0.3);
+    padding-top: 10px;
+    margin-top: 10px;
+  }
+
+  .input-row {
+    display: flex;
+    gap: 6px;
+    margin-top: 6px;
+    flex-wrap: wrap;
+  }
+
+  input, select {
+    background: #060c08;
+    border: 1px solid var(--lcd-on);
+    color: var(--lcd-on);
+    padding: 6px 8px;
+    border-radius: 4px;
+    font-size: 13px;
+    outline: none;
+  }
+
+  input:focus, select:focus {
+    box-shadow: 0 0 8px rgba(57, 255, 20, 0.4);
+  }
+
+  .money-counter {
+    font-size: 38px;
+    font-weight: bold;
+    color: var(--lcd-amber);
+    text-shadow: 0 0 12px rgba(255, 176, 0, 0.5);
+    margin: 8px 0;
+    word-break: break-all;
+  }
+
+  .man-hours-counter {
+    font-size: 18px;
+    margin-bottom: 10px;
+  }
+
+  .settings-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    font-size: 12px;
+    border-top: 1px dashed rgba(57, 255, 20, 0.3);
+    padding-top: 10px;
+  }
+
+  .settings-grid label {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+
+  .converter-box {
+    margin-top: 15px;
+    border: 1px solid rgba(57, 255, 20, 0.25);
+    border-radius: 10px;
+    padding: 12px 15px;
+    background: rgba(57, 255, 20, 0.02);
+  }
+
+  .rates-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 8px;
+    font-size: 12px;
+    align-items: center;
+  }
+
+  .rate-item input {
+    width: 68px;
+    padding: 3px 5px;
+    text-align: right;
+  }
+
+  .converted-results {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 15px;
+    margin-top: 10px;
+    padding-top: 8px;
+    border-top: 1px dashed rgba(57, 255, 20, 0.2);
+    font-size: 14px;
+    font-weight: bold;
+  }
+
+  .action-btn {
+    background: rgba(57, 255, 20, 0.15);
+    border: 1px solid var(--lcd-on);
+    color: var(--lcd-on);
+    padding: 6px 12px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-weight: bold;
+    font-size: 12px;
+    text-transform: uppercase;
+  }
+
+  .action-btn:hover {
+    background: var(--lcd-on);
+    color: #000;
+  }
+
+  .action-btn.danger {
+    border-color: #ff4d4d;
+    color: #ff4d4d;
+    background: rgba(255, 77, 77, 0.1);
+  }
+
+  .action-btn.danger:hover {
+    background: #ff4d4d;
+    color: #000;
+  }
+
+  .big-center-display {
+    text-align: center;
+    padding: 25px 10px;
+  }
+
+  .big-digits {
+    font-size: 64px;
+    font-weight: bold;
+    letter-spacing: 4px;
+    text-shadow: 0 0 15px rgba(57, 255, 20, 0.6);
+    margin: 15px 0;
+  }
+
+  .controls-row {
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-top: 15px;
+  }
+
+  .laps-list {
+    max-height: 150px;
+    overflow-y: auto;
+    margin-top: 15px;
+    border-top: 1px dashed rgba(57, 255, 20, 0.3);
+    padding-top: 10px;
+    text-align: left;
+    font-size: 13px;
+  }
+
+  .lap-item {
+    display: flex;
+    justify-content: space-between;
+    padding: 4px 8px;
+    border-bottom: 1px solid rgba(57, 255, 20, 0.1);
+  }
+</style>
+</head>
+<body>
+
+<div class="watch-case">
+  <div class="watch-header">
+    <span class="brand-logo">ЭЛЕКТРОНИКА 5</span>
+    <span>ВРЕМЯ — ДЕНЬГИ • АВТОНОМНЫЙ МОДУЛЬ</span>
+    <span>КВАРЦ</span>
+  </div>
+
+  <div class="tabs">
+    <button class="tab-btn active" onclick="switchTab('main', this)">Часы & Деньги</button>
+    <button class="tab-btn" onclick="switchTab('timer', this)">Таймер</button>
+    <button class="tab-btn" onclick="switchTab('stopwatch', this)">Секундомер</button>
+  </div>
+
+  <div class="lcd-screen">
+    <div id="tab-main" class="tab-content active">
+      <div class="main-grid">
+        <div class="clock-panel">
+          <div>
+            <div class="panel-label">
+              <span id="city-title">ЛОКАЦИЯ: СУХУМ (АБХАЗИЯ)</span>
+              <span id="tz-badge">UTC+3</span>
+            </div>
+            <div class="digital-clock">
+              <span id="clock-hm">00:00</span><span class="digital-seconds" id="clock-s">:00</span>
+            </div>
+            <div class="date-display" id="date-str">Загрузка даты...</div>
+          </div>
+
+          <div class="location-box">
+            <div class="panel-label"><span>ГОРОД / ЧАСОВОЙ ПОЯС (БЕЗ GPS)</span></div>
+            <div class="input-row">
+              <input type="text" id="city-input" list="cities-list" placeholder="Впишите город (напр. Сухум)" value="Сухум" onchange="applyCity()" oninput="applyCity()" style="flex:1;">
+              <datalist id="cities-list">
+                <option value="Сухум">Сухум (Абхазия, UTC+3)</option>
+                <option value="Гагра">Гагра (Абхазия, UTC+3)</option>
+                <option value="Пицунда">Пицунда (Абхазия, UTC+3)</option>
+                <option value="Гудаута">Гудаута (Абхазия, UTC+3)</option>
+                <option value="Новый Афон">Новый Афон (Абхазия, UTC+3)</option>
+                <option value="Очамчыра">Очамчыра (Абхазия, UTC+3)</option>
+                <option value="Ткуарчал">Ткуарчал (Абхазия, UTC+3)</option>
+                <option value="Гал">Гал (Абхазия, UTC+3)</option>
+                <option value="Москва">Москва (UTC+3)</option>
+                <option value="Сочи">Сочи (UTC+3)</option>
+                <option value="Санкт-Петербург">Санкт-Петербург (UTC+3)</option>
+                <option value="Калининград">Калининград (UTC+2)</option>
+                <option value="Самара">Самара (UTC+4)</option>
+                <option value="Екатеринбург">Екатеринбург (UTC+5)</option>
+                <option value="Омск">Омск (UTC+6)</option>
+                <option value="Красноярск">Красноярск (UTC+7)</option>
+                <option value="Новосибирск">Новосибирск (UTC+7)</option>
+                <option value="Иркутск">Иркутск (UTC+8)</option>
+                <option value="Якутск">Якутск (UTC+9)</option>
+                <option value="Владивосток">Владивосток (UTC+10)</option>
+                <option value="Магадан">Магадан (UTC+11)</option>
+                <option value="Камчатка">Петропавловск-Камчатский (UTC+12)</option>
+                <option value="Минск">Минск (UTC+3)</option>
+                <option value="Тбилиси">Тбилиси (UTC+4)</option>
+                <option value="Ереван">Ереван (UTC+4)</option>
+                <option value="Астана">Астана (UTC+5)</option>
+                <option value="Ташкент">Ташкент (UTC+5)</option>
+                <option value="Дубай">Дубай (UTC+4)</option>
+                <option value="Стамбул">Стамбул (UTC+3)</option>
+                <option value="Лондон">Лондон (UTC+0)</option>
+                <option value="Берлин">Берлин (UTC+1)</option>
+                <option value="Нью-Йорк">Нью-Йорк (UTC-5)</option>
+                <option value="Токио">Токио (UTC+9)</option>
+              </datalist>
+              <select id="utc-select" onchange="manualUtcChange()">
+                <option value="-5">UTC-5</option>
+                <option value="0">UTC+0</option>
+                <option value="1">UTC+1</option>
+                <option value="2">UTC+2</option>
+                <option value="3" selected>UTC+3 (МСК/Абхазия)</option>
+                <option value="4">UTC+4</option>
+                <option value="5">UTC+5</option>
+                <option value="6">UTC+6</option>
+                <option value="7">UTC+7</option>
+                <option value="8">UTC+8</option>
+                <option value="9">UTC+9</option>
+                <option value="10">UTC+10</option>
+                <option value="11">UTC+11</option>
+                <option value="12">UTC+12</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div class="money-panel">
+          <div>
+            <div class="panel-label">
+              <span>СЧЁТЧИК С ОТКРЫТИЯ</span>
+              <button class="action-btn danger" onclick="resetWorkCounter()" style="padding:2px 6px; font-size:10px;">Сброс</button>
+            </div>
+            <div class="money-counter" id="earned-money">0.0000 ₽</div>
+            <div class="man-hours-counter">Чел/часов: <strong id="man-hours">0.0000</strong> ч</div>
+          </div>
+
+          <div class="settings-grid">
+            <label>
+              <span>Валюта:</span>
+              <select id="base-currency" onchange="updateClockAndMoney()">
+                <option value="RUB" selected>₽ (RUB)</option>
+                <option value="USD">$ (USD)</option>
+                <option value="EUR">€ (EUR)</option>
+                <option value="GEL">₾ (GEL)</option>
+                <option value="BYN">Br (BYN)</option>
+                <option value="KZT">₸ (KZT)</option>
+              </select>
+            </label>
+            <label>
+              <span>Кол-во человек:</span>
+              <input type="number" id="workers-count" value="1" min="1" oninput="updateClockAndMoney()">
+            </label>
+            <label>
+              <span>Ставка в час:</span>
+              <input type="number" id="hourly-rate" value="500" oninput="recalcFromRate()">
+            </label>
+            <label>
+              <span>Оклад/мес (164.4ч):</span>
+              <input type="number" id="monthly-salary" value="82200" oninput="recalcFromMonth()">
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <div class="converter-box">
+        <div class="panel-label">
+          <span>ОФЛАЙН-КОНВЕРТАЦИЯ ЗАРАБОТАННОГО (КУРСЫ РЕДАКТИРУЮТСЯ)</span>
+          <span>1 ЕД. В ₽</span>
+        </div>
+        <div class="rates-row">
+          <div class="rate-item">1 $ = <input type="number" id="rate-USD" value="92.5" step="0.1" oninput="updateClockAndMoney()"> ₽</div>
+          <div class="rate-item">1 € = <input type="number" id="rate-EUR" value="100.2" step="0.1" oninput="updateClockAndMoney()"> ₽</div>
+          <div class="rate-item">1 ₾ = <input type="number" id="rate-GEL" value="34.0" step="0.1" oninput="updateClockAndMoney()"> ₽</div>
+          <div class="rate-item">1 Br = <input type="number" id="rate-BYN" value="28.5" step="0.1" oninput="updateClockAndMoney()"> ₽</div>
+          <div class="rate-item">1 ₸ = <input type="number" id="rate-KZT" value="0.19" step="0.01" oninput="updateClockAndMoney()"> ₽</div>
+        </div>
+        <div class="converted-results" id="converted-output"></div>
+      </div>
+    </div>
+
+    <div id="tab-timer" class="tab-content">
+      <div class="big-center-display">
+        <div class="panel-label" style="justify-content:center;">ТАЙМЕР ОБРАТНОГО ОТСЧЁТА</div>
+        <div class="big-digits" id="timer-display">00:05:00</div>
+        <div class="controls-row">
+          <label>Ч: <input type="number" id="t-hours" value="0" min="0" max="99" style="width:60px;" onchange="setTimerFromInputs()"></label>
+          <label>М: <input type="number" id="t-mins" value="5" min="0" max="59" style="width:60px;" onchange="setTimerFromInputs()"></label>
+          <label>С: <input type="number" id="t-secs" value="0" min="0" max="59" style="width:60px;" onchange="setTimerFromInputs()"></label>
+        </div>
+        <div class="controls-row">
+          <button class="action-btn" onclick="startTimer()">Старт</button>
+          <button class="action-btn" onclick="pauseTimer()">Пауза</button>
+          <button class="action-btn danger" onclick="resetTimer()">Сброс</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="tab-stopwatch" class="tab-content">
+      <div class="big-center-display">
+        <div class="panel-label" style="justify-content:center;">ЭЛЕКТРОННЫЙ СЕКУНДОМЕР</div>
+        <div class="big-digits" id="sw-display">00:00:00<span style="font-size:32px; color:var(--lcd-amber);">.00</span></div>
+        <div class="controls-row">
+          <button class="action-btn" onclick="startStopwatch()">Старт</button>
+          <button class="action-btn" onclick="pauseStopwatch()">Пауза</button>
+          <button class="action-btn" onclick="recordLap()">Круг / Отсечка</button>
+          <button class="action-btn danger" onclick="resetStopwatch()">Сброс</button>
+        </div>
+        <div class="laps-list" id="laps-container"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  const RF_AVG_HOURS_PER_MONTH = 164.4;
+  const CITY_TIMEZONES = {
+    "сухум": { name: "СУХУМ (АБХАЗИЯ)", offset: 3 },
+    "сухуми": { name: "СУХУМ (АБХАЗИЯ)", offset: 3 },
+    "гагра": { name: "ГАГРА (АБХАЗИЯ)", offset: 3 },
+    "пицунда": { name: "ПИЦУНДА (АБХАЗИЯ)", offset: 3 },
+    "гудаута": { name: "ГУДАУТА (АБХАЗИЯ)", offset: 3 },
+    "новый афон": { name: "НОВЫЙ АФОН (АБХАЗИЯ)", offset: 3 },
+    "очамчыра": { name: "ОЧАМЧЫРА (АБХАЗИЯ)", offset: 3 },
+    "ткуарчал": { name: "ТКУАРЧАЛ (АБХАЗИЯ)", offset: 3 },
+    "гал": { name: "ГАЛ (АБХАЗИЯ)", offset: 3 },
+    "абхазия": { name: "АБХАЗИЯ", offset: 3 },
+    "москва": { name: "МОСКВА", offset: 3 },
+    "сочи": { name: "СОЧИ", offset: 3 },
+    "санкт-петербург": { name: "САНКТ-ПЕТЕРБУРГ", offset: 3 },
+    "питер": { name: "САНКТ-ПЕТЕРБУРГ", offset: 3 },
+    "калининград": { name: "КАЛИНИНГРАД", offset: 2 },
+    "самара": { name: "САМАРА", offset: 4 },
+    "екатеринбург": { name: "ЕКАТЕРИНБУРГ", offset: 5 },
+    "омск": { name: "ОМСК", offset: 6 },
+    "новосибирск": { name: "НОВОСИБИРСК", offset: 7 },
+    "красноярск": { name: "КРАСНОЯРСК", offset: 7 },
+    "иркутск": { name: "ИРКУТСК", offset: 8 },
+    "якутск": { name: "ЯКУТСК", offset: 9 },
+    "владивосток": { name: "ВЛАДИВОСТОК", offset: 10 },
+    "магадан": { name: "МАГАДАН", offset: 11 },
+    "камчатка": { name: "КАМЧАТКА", offset: 12 },
+    "минск": { name: "МИНСК", offset: 3 },
+    "тбилиси": { name: "ТБИЛИСИ", offset: 4 },
+    "ереван": { name: "ЕРЕВАН", offset: 4 },
+    "астана": { name: "АСТАНА", offset: 5 },
+    "ташкент": { name: "ТАШКЕНТ", offset: 5 },
+    "дубай": { name: "ДУБАЙ", offset: 4 },
+    "стамбул": { name: "СТАМБУЛ", offset: 3 },
+    "лондон": { name: "ЛОНДОН", offset: 0 },
+    "берлин": { name: "БЕРЛИН", offset: 1 },
+    "нью-йорк": { name: "НЬЮ-ЙОРК", offset: -5 },
+    "токио": { name: "ТОКИО", offset: 9 }
+  };
+
+  let currentUtcOffset = 3;
+  let sessionStartTime = Date.now();
+  const CURRENCY_SYMBOLS = { RUB: "₽", USD: "$", EUR: "€", GEL: "₾", BYN: "Br", KZT: "₸" };
+
+  function switchTab(tabName, btnEl) {
+    document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+    document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+    document.getElementById('tab-' + tabName).classList.add('active');
+    if (btnEl) btnEl.classList.add('active');
+  }
+
+  function applyCity() {
+    const rawVal = document.getElementById('city-input').value.trim();
+    const key = rawVal.toLowerCase();
+    const titleEl = document.getElementById('city-title');
+    const utcSelect = document.getElementById('utc-select');
+    if (CITY_TIMEZONES[key]) {
+      currentUtcOffset = CITY_TIMEZONES[key].offset;
+      titleEl.textContent = "ЛОКАЦИЯ: " + CITY_TIMEZONES[key].name;
+      utcSelect.value = currentUtcOffset.toString();
+    } else if (rawVal.length > 0) {
+      titleEl.textContent = "ЛОКАЦИЯ: " + rawVal.toUpperCase();
+    } else {
+      titleEl.textContent = "ЛОКАЦИЯ: НЕ УКАЗАНА";
+    }
+    updateClockAndMoney();
+  }
+
+  function manualUtcChange() {
+    currentUtcOffset = parseFloat(document.getElementById('utc-select').value);
+    const rawVal = document.getElementById('city-input').value.trim();
+    document.getElementById('city-title').textContent = rawVal ? "ЛОКАЦИЯ: " + rawVal.toUpperCase() : "ЛОКАЦИЯ: РУЧНОЙ ПОЯС";
+    updateClockAndMoney();
+  }
+
+  function recalcFromRate() {
+    const rate = parseFloat(document.getElementById('hourly-rate').value) || 0;
+    document.getElementById('monthly-salary').value = (rate * RF_AVG_HOURS_PER_MONTH).toFixed(0);
+    updateClockAndMoney();
+  }
+
+  function recalcFromMonth() {
+    const monthly = parseFloat(document.getElementById('monthly-salary').value) || 0;
+    document.getElementById('hourly-rate').value = (monthly / RF_AVG_HOURS_PER_MONTH).toFixed(2);
+    updateClockAndMoney();
+  }
+
+  function resetWorkCounter() {
+    sessionStartTime = Date.now();
+    updateClockAndMoney();
+  }
+
+  function updateClockAndMoney() {
+    const now = new Date();
+    const utcMs = now.getTime() + (now.getTimezoneOffset() * 60000);
+    const targetDate = new Date(utcMs + (currentUtcOffset * 3600000));
+
+    document.getElementById('clock-hm').textContent = `${String(targetDate.getHours()).padStart(2, '0')}:${String(targetDate.getMinutes()).padStart(2, '0')}`;
+    document.getElementById('clock-s').textContent = `:${String(targetDate.getSeconds()).padStart(2, '0')}`;
+    document.getElementById('tz-badge').textContent = `UTC${currentUtcOffset >= 0 ? "+" : ""}${currentUtcOffset}`;
+
+    const days = ['ВС', 'ПН', 'ВТ', 'СР', 'ЧТ', 'ПТ', 'СБ'];
+    const months = ['ЯНВ', 'ФЕВ', 'МАР', 'АПР', 'МАЙ', 'ИЮН', 'ИЮЛ', 'АВГ', 'СЕН', 'ОКТ', 'НОЯ', 'ДЕК'];
+    document.getElementById('date-str').textContent = `${days[targetDate.getDay()]}, ${targetDate.getDate()} ${months[targetDate.getMonth()]} ${targetDate.getFullYear()}`;
+
+    const elapsedHours = (Date.now() - sessionStartTime) / 3600000;
+    const workers = Math.max(1, parseFloat(document.getElementById('workers-count').value) || 1);
+    const rate = parseFloat(document.getElementById('hourly-rate').value) || 0;
+    const baseCurr = document.getElementById('base-currency').value;
+
+    const manHours = elapsedHours * workers;
+    const earned = manHours * rate;
+
+    document.getElementById('man-hours').textContent = manHours.toFixed(4);
+    document.getElementById('earned-money').textContent = `${earned.toFixed(4)} ${CURRENCY_SYMBOLS[baseCurr]}`;
+
+    const ratesToRub = {
+      RUB: 1,
+      USD: parseFloat(document.getElementById('rate-USD').value) || 92.5,
+      EUR: parseFloat(document.getElementById('rate-EUR').value) || 100.2,
+      GEL: parseFloat(document.getElementById('rate-GEL').value) || 34.0,
+      BYN: parseFloat(document.getElementById('rate-BYN').value) || 28.5,
+      KZT: parseFloat(document.getElementById('rate-KZT').value) || 0.19
+    };
+
+    const earnedInRub = earned * ratesToRub[baseCurr];
+    let convHtml = '';
+    for (const [code, symbol] of Object.entries(CURRENCY_SYMBOLS)) {
+      if (code !== baseCurr) {
+        const val = earnedInRub / ratesToRub[code];
+        convHtml += `<span>${val.toFixed(2)} ${symbol}</span>`;
+      }
+    }
+    document.getElementById('converted-output').innerHTML = convHtml;
+  }
+
+  let timerRemainingMs = 5 * 60 * 1000;
+  let timerInterval = null;
+  let timerLastTick = null;
+
+  function formatDuration(ms) {
+    const totalSec = Math.max(0, Math.ceil(ms / 1000));
+    const h = Math.floor(totalSec / 3600);
+    const m = Math.floor((totalSec % 3600) / 60);
+    const s = totalSec % 60;
+    return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+  }
+
+  function updateTimerDisplay() {
+    document.getElementById('timer-display').textContent = formatDuration(timerRemainingMs);
+  }
+
+  function setTimerFromInputs() {
+    pauseTimer();
+    const h = parseInt(document.getElementById('t-hours').value) || 0;
+    const m = parseInt(document.getElementById('t-mins').value) || 0;
+    const s = parseInt(document.getElementById('t-secs').value) || 0;
+    timerRemainingMs = ((h * 3600) + (m * 60) + s) * 1000;
+    updateTimerDisplay();
+  }
+
+  function startTimer() {
+    if (timerInterval || timerRemainingMs <= 0) return;
+    timerLastTick = Date.now();
+    timerInterval = setInterval(() => {
+      const now = Date.now();
+      timerRemainingMs -= (now - timerLastTick);
+      timerLastTick = now;
+      if (timerRemainingMs <= 0) {
+        timerRemainingMs = 0;
+        pauseTimer();
+        updateTimerDisplay();
+        playBeep();
+      } else {
+        updateTimerDisplay();
+      }
+    }, 100);
+  }
+
+  function pauseTimer() {
+    clearInterval(timerInterval);
+    timerInterval = null;
+  }
+
+  function resetTimer() {
+    setTimerFromInputs();
+  }
+
+  function playBeep() {
+    try {
+      const ctx = new (window.AudioContext || window.webkitAudioContext)();
+      new Array(0, 0.25, 0.5).forEach(delay => {
+        const osc = ctx.createOscillator();
+        osc.type = 'square';
+        osc.frequency.setValueAtTime(2048, ctx.currentTime + delay);
+        osc.connect(ctx.destination);
+        osc.start(ctx.currentTime + delay);
+        osc.stop(ctx.currentTime + delay + 0.12);
+      });
+    } catch (e) {}
+  }
+
+  let swElapsedMs = 0;
+  let swInterval = null;
+  let swLastTick = null;
+  let lapCounter = 0;
+
+  function formatStopwatch(ms) {
+    const totalCs = Math.floor(ms / 10);
+    const cs = totalCs % 100;
+    const totalSec = Math.floor(totalCs / 100);
+    const s = totalSec % 60;
+    const m = Math.floor((totalSec % 3600) / 60);
+    const h = Math.floor(totalSec / 3600);
+    return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}<span style="font-size:32px; color:var(--lcd-amber);">.${String(cs).padStart(2, '0')}</span>`;
+  }
+
+  function startStopwatch() {
+    if (swInterval) return;
+    swLastTick = Date.now();
+    swInterval = setInterval(() => {
+      const now = Date.now();
+      swElapsedMs += (now - swLastTick);
+      swLastTick = now;
+      document.getElementById('sw-display').innerHTML = formatStopwatch(swElapsedMs);
+    }, 30);
+  }
+
+  function pauseStopwatch() {
+    clearInterval(swInterval);
+    swInterval = null;
+  }
+
+  function resetStopwatch() {
+    pauseStopwatch();
+    swElapsedMs = 0;
+    lapCounter = 0;
+    document.getElementById('sw-display').innerHTML = formatStopwatch(0);
+    document.getElementById('laps-container').innerHTML = '';
+  }
+
+  function recordLap() {
+    if (swElapsedMs === 0) return;
+    lapCounter++;
+    const container = document.getElementById('laps-container');
+    const item = document.createElement('div');
+    item.className = 'lap-item';
+    item.innerHTML = `<span>ОТСЕЧКА #${lapCounter}</span><span>${formatStopwatch(swElapsedMs).replace(/<[^>]*>/g, '')}</span>`;
+    container.prepend(item);
+  }
+
+  setInterval(updateClockAndMoney, 100);
+  updateClockAndMoney();
+</script>
+</body>
+</html>
+
